@@ -1,6 +1,6 @@
 # Network Traffic Analyzer
 
-**A lightweight Python network intrusion detector that sniffs live TCP traffic with Scapy and raises alerts for SYN floods and port scans.**
+A lightweight Python network intrusion detector that sniffs live TCP traffic with Scapy and raises alerts for SYN floods and port scans.
 
 ![Python](https://img.shields.io/badge/Python-3.8+-3776AB?style=flat-square&logo=python&logoColor=white)
 ![Scapy](https://img.shields.io/badge/Scapy-packet_capture-1f6feb?style=flat-square)
@@ -12,8 +12,8 @@
 
 | Detection | Logic | Default threshold | MITRE ATT&CK |
 |---|---|---|---|
-| **SYN flood** | Counts packets with only the SYN flag set, per source IP | > 100 SYNs | [T1498](https://attack.mitre.org/techniques/T1498/) Network Denial of Service |
-| **Port scan** | Tracks the set of distinct destination ports touched by each source IP | > 10 ports | [T1046](https://attack.mitre.org/techniques/T1046/) Network Service Discovery |
+| SYN flood | Counts packets with only the SYN flag set, per source IP | > 100 SYNs | [T1498](https://attack.mitre.org/techniques/T1498/) Network Denial of Service |
+| Port scan | Tracks the set of distinct destination ports touched by each source IP | > 10 ports | [T1046](https://attack.mitre.org/techniques/T1046/) Network Service Discovery |
 
 Each alert is printed to the console and appended to `logs/suspicious_activity.log`:
 
@@ -44,7 +44,7 @@ sudo python analyzer.py        # packet capture needs root / admin
 
 On Windows, install [Npcap](https://npcap.com/) and run the terminal as Administrator.
 
-**Try it in a lab:** from a second VM run `nmap -sS <analyzer-host>` and watch the port-scan alert fire.
+Try it in a lab: from a second VM run `nmap -sS <analyzer-host>` and watch the port-scan alert fire.
 
 Tune thresholds in `src/config.py`:
 
@@ -83,4 +83,4 @@ Only capture traffic on networks you own or are authorised to monitor.
 
 ---
 
-**[Rajul Gupta](https://github.com/rajul97)** · SOC Analyst · London
+[Rajul Gupta](https://github.com/rajul97) · SOC Analyst · London
