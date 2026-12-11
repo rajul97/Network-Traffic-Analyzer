@@ -1,75 +1,86 @@
-# 🌐🔍 Network Traffic Analyzer - Your Cybersecurity Sidekick! 🛡️
+# Network Traffic Analyzer
 
-Hey there, cyber warrior! 🕵️‍♂️ Welcome to **Network Traffic Analyzer**, your personal guardian against suspicious network activity! 🚀
+**A lightweight Python network intrusion detector that sniffs live TCP traffic with Scapy and raises alerts for SYN floods and port scans.**
 
----
-
-## 🎯 Why Use This?
-Ever wondered if someone is **scanning your ports** or launching a **SYN Flood attack**? This tool:
-✅ Monitors network traffic in real-time 👀
-✅ Detects unusual patterns (like **DDoS** or **port scans**) 🚨
-✅ Logs all threats for future analysis 📝
+![Python](https://img.shields.io/badge/Python-3.8+-3776AB?style=flat-square&logo=python&logoColor=white)
+![Scapy](https://img.shields.io/badge/Scapy-packet_capture-1f6feb?style=flat-square)
+![MITRE](https://img.shields.io/badge/MITRE-T1046_%7C_T1498-E20000?style=flat-square)
 
 ---
 
-## 🔧 How to Set Up (Super Easy!)
+## What it detects
 
-### 📥 Step 1: Install & Set Up
-1️⃣ **Clone the repo** 🖥️:
+| Detection | Logic | Default threshold | MITRE ATT&CK |
+|---|---|---|---|
+| **SYN flood** | Counts packets with only the SYN flag set, per source IP | > 100 SYNs | [T1498](https://attack.mitre.org/techniques/T1498/) Network Denial of Service |
+| **Port scan** | Tracks the set of distinct destination ports touched by each source IP | > 10 ports | [T1046](https://attack.mitre.org/techniques/T1046/) Network Service Discovery |
+
+Each alert is printed to the console and appended to `logs/suspicious_activity.log`:
+
+```
+[ALERT] 2025-03-18 10:14:02 - Possible Port Scanning detected from 192.168.56.101
+[ALERT] 2025-03-18 10:14:09 - Possible SYN Flood attack from 192.168.56.101
+```
+
+## How it works
+
+```
+ network interface ──► scapy.sniff(filter="tcp") ──► detect_suspicious_activity(packet)
+                                                        ├── SYN counter per src IP
+                                                        ├── distinct dst ports per src IP
+                                                        └── threshold hit → console + log file
+```
+
+## Getting started
+
 ```bash
-git clone https://github.com/yourusername/Network-Traffic-Analyzer.git
+git clone https://github.com/rajul97/Network-Traffic-Analyzer.git
 cd Network-Traffic-Analyzer
-```
-
-2️⃣ **Install dependencies** 📦:
-```bash
 pip install -r requirements.txt
+
+cd src
+sudo python analyzer.py        # packet capture needs root / admin
 ```
 
----
+On Windows, install [Npcap](https://npcap.com/) and run the terminal as Administrator.
 
-### 🚀 Step 2: Start Monitoring!
-Run the analyzer to **sniff network packets** 🕵️:
+**Try it in a lab:** from a second VM run `nmap -sS <analyzer-host>` and watch the port-scan alert fire.
+
+Tune thresholds in `src/config.py`:
+
+```python
+SYN_THRESHOLD = 100
+PORT_SCAN_THRESHOLD = 10
+```
+
+## Tests
+
 ```bash
-python src/analyzer.py
+cd src && python -m unittest discover -s ../tests
 ```
-You'll see live updates if any suspicious activity is detected! ⚡
 
-🛑 **Stop Monitoring** anytime with:
-```bash
-CTRL + C
+## Project structure
+
 ```
+Network-Traffic-Analyzer/
+├── src/
+│   ├── analyzer.py   capture loop and detection logic
+│   ├── config.py     thresholds
+│   └── logger.py     writes logs/suspicious_activity.log
+├── tests/test_analyzer.py
+└── logs/
+```
+
+## Limitations and roadmap
+
+- Counters never reset, so a busy legitimate host will eventually trip the thresholds. Next step: sliding time windows.
+- Only TCP is inspected. Planned: UDP and ICMP sweep detection, ARP-spoofing detection.
+- Planned: JSON output so alerts can be shipped to Wazuh or Splunk.
+
+## Ethical use
+
+Only capture traffic on networks you own or are authorised to monitor.
 
 ---
 
-## 📊 What Does It Detect? 👀
-- 🔥 **SYN Flood Attack**: Too many SYN requests from a single IP.
-- 🔍 **Port Scanning**: When a host scans multiple ports rapidly.
-- 🕵️‍♂️ **Other Anomalies**: Custom detection can be added!
-
----
-
-## 🛠 How to Test the Tool?
-Run built-in **unit tests** to ensure everything is working:
-```bash
-python -m unittest tests/test_analyzer.py
-```
-
----
-
-## 📜 Logs & Reports 📝
-All suspicious activity is logged in:
-```bash
-logs/suspicious_activity.log
-```
-Check this file for a history of detected threats!
-
----
-
-## 🌍 Open Source & Contributions 💙
-Want to make this tool even better? Feel free to **fork, contribute, or report issues!** 🤝
-
-🔗 **GitHub Repository**: [Your Repo Link](https://github.com/yourusername/Network-Traffic-Analyzer)
-
-🚀 Stay secure & happy hacking! 🔥
-
+**[Rajul Gupta](https://github.com/rajul97)** · SOC Analyst · London
